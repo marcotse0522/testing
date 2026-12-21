@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中文科評估 | 練習平台</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei",system-ui,sans-serif;background:#f1f5f9;color:#24344b}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#e9f3ff,#f8fbff)}.card{background:white;border-radius:18px;box-shadow:0 15px 45px #17365c1a;padding:36px;width:min(100%,420px)}.card h1{text-align:center}.brand{text-align:center;font-size:35px}.field{display:block;margin:18px 0 6px}.text{width:100%;padding:12px;border:1px solid #bdcad8;border-radius:8px}.btn{background:#1768b5;color:white;border:0;padding:12px 18px;border-radius:8px}.btn:disabled{opacity:.5}.secondary{background:#e7eef7;color:#1c4c7b}.full{width:100%;margin-top:24px}.small{color:#63758d;font-size:14px}.topbar{background:#143b68;color:white;padding:15px 5%;display:flex;justify-content:space-between}.topbar button{background:transparent;border:1px solid white;color:white;border-radius:7px;padding:6px}.container{max-width:980px;margin:28px auto;padding:0 16px}.paper{background:white;padding:clamp(20px,5vw,52px);border-radius:12px}.paper h1,.paper h2,.sub{text-align:center;margin:6px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}.meta label{display:flex;align-items:center;gap:8px}.meta input{min-width:0;flex:1}.section{border-top:1px solid #dbe3ed;padding-top:20px;margin-top:25px}.question{line-height:2.4;margin:12px 0}.answer{width:145px;padding:7px;border:0;border-bottom:2px solid #94a8bd;background:#f8fafc}.short{width:72px}.wordbank{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #aebccd}.wordbank span{text-align:center;padding:10px 3px;border:1px solid #aebccd}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}#submitStatus{min-height:1.5em}@media(max-width:550px){.meta{grid-template-columns:1fr}.wordbank{grid-template-columns:repeat(2,1fr)}}@media print{.topbar,.actions,.small{display:none}.container{margin:0}.paper{padding:0}}
-</style></head><body><section id="loginScreen" class="login-wrap"><form id="loginForm" class="card"><div class="brand">📖</div><h1>中文科網上練習</h1><label class="field" for="username">電郵地址</label><input class="text" id="username" type="email" autocomplete="username" required><label class="field" for="password">密碼</label><input class="text" id="password" type="password" autocomplete="current-password" required><button class="btn full" type="submit">登入並開始</button><p id="loginStatus" role="status" aria-live="polite" class="small">請使用 Firebase 已建立的帳戶登入。</p></form></section><div id="worksheetScreen" class="hidden"><header class="topbar"><strong>📖 中文科網上練習</strong><button id="logout" type="button">登出</button></header><main class="container"><div class="paper"><h1>一年級</h1><h2>2007–2008 年度</h2><p class="sub">中文科評估（補充練習）</p><div class="meta"><label>姓名：<input class="text" placeholder="學生姓名"></label><label>日期：<input class="text" placeholder="年 / 月 / 日"></label><label>班別：<input class="text" value="2A"></label></div><p class="small">原圖解像度較低，請核對題目文字。</p>
+</style></head><body><section id="loginScreen" class="login-wrap"><form id="loginForm" class="card"><div class="brand">📖</div><h1>中文科網上練習</h1><label class="field" for="username">學生編號</label><input class="text" id="username" type="text" autocomplete="username" required><label class="field" for="password">密碼</label><input class="text" id="password" type="password" autocomplete="current-password" required><button class="btn full" type="submit">登入並開始</button><p id="loginStatus" role="status" aria-live="polite" class="small">請使用 Firebase 已建立的帳戶登入。</p></form></section><div id="worksheetScreen" class="hidden"><header class="topbar"><strong>📖 中文科網上練習</strong><button id="logout" type="button">登出</button></header><main class="container"><div class="paper"><h1>一年級</h1><h2>2007–2008 年度</h2><p class="sub">中文科評估（補充練習）</p><div class="meta"><label>姓名：<input class="text" placeholder="學生姓名"></label><label>日期：<input class="text" placeholder="年 / 月 / 日"></label><label>班別：<input class="text" value="2A"></label></div><p class="small">原圖解像度較低，請核對題目文字。</p>
 <section class="section"><h3>（一）請寫出正確字詞，填在方格內。</h3>
 <div class="question">1. 溫暖的春天來了，冬眠的小蛇 <input class="answer short" aria-label="第一題第一空"> 著她和鳥兒都醒來了 <input class="answer short" aria-label="第一題第二空"></div>
 <div class="question">2. 花園裏的鮮花是多麼的清香啊！ <input class="answer short" aria-label="第二題"></div>
@@ -32,7 +32,17 @@ const sheet = document.getElementById('worksheetScreen');
 const loginStatus = document.getElementById('loginStatus');
 const submitStatus = document.getElementById('submitStatus');
 const loginButton = document.querySelector('#loginForm button[type="submit"]');
+const studentId = document
+  .getElementById("username")
+  .value.trim()
+  .toLowerCase();
 
+const email = `${studentId}@student.yourdomain.com`;
+
+const password = document
+  .getElementById("password")
+  .value;
+  
 onAuthStateChanged(auth, user => {
   login.classList.toggle('hidden', !!user);
   sheet.classList.toggle('hidden', !user);
@@ -42,15 +52,22 @@ onAuthStateChanged(auth, user => {
   }
 });
 
+  
+
 document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   loginStatus.textContent = '正在登入…';
   loginButton.disabled = true;
   try {
     await setPersistence(auth, browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,
-      document.getElementById('username').value.trim(),
-      document.getElementById('password').value);
+    //await signInWithEmailAndPassword(auth,
+      //document.getElementById('username').value.trim(),
+      //document.getElementById('password').value);
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
     loginStatus.textContent = '';
   } catch (err) {
     console.error('Firebase login:', err.code);
