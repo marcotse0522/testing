@@ -117,10 +117,14 @@ document.getElementById('submitAnswers').addEventListener('click', async e => {
       worksheetId: 'chinese_001', answers, submittedAt: serverTimestamp()
     });
     submitStatus.textContent = '答案已成功儲存！';
-  } catch (err) {
-    console.error('Firestore submission:', err);
-    submitStatus.textContent = '儲存失敗，請檢查 Firestore Security Rules 及網絡連線。';
-  } finally { button.disabled = false; }
+} catch (err) {
+
+  console.error("Firestore Error:", err);
+
+  submitStatus.textContent =
+    `答案儲存失敗：${err.code || 'unknown'}`;
+
+} finally { button.disabled = false; }
 });
 
 document.getElementById('print').addEventListener('click', () => window.print());
