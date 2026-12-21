@@ -32,16 +32,6 @@ const sheet = document.getElementById('worksheetScreen');
 const loginStatus = document.getElementById('loginStatus');
 const submitStatus = document.getElementById('submitStatus');
 const loginButton = document.querySelector('#loginForm button[type="submit"]');
-const studentId = document
-  .getElementById("username")
-  .value.trim()
-  .toLowerCase();
-
-const email = `${studentId}@student.yourdomain.com`;
-
-const password = document
-  .getElementById("password")
-  .value;
   
 onAuthStateChanged(auth, user => {
   login.classList.toggle('hidden', !!user);
@@ -54,25 +44,54 @@ onAuthStateChanged(auth, user => {
 
   
 
-document.getElementById('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  loginStatus.textContent = '正在登入…';
-  loginButton.disabled = true;
-  try {
-    await setPersistence(auth, browserSessionPersistence);
-    //await signInWithEmailAndPassword(auth,
-      //document.getElementById('username').value.trim(),
-      //document.getElementById('password').value);
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    loginStatus.textContent = '';
-  } catch (err) {
-    console.error('Firebase login:', err.code);
-    loginStatus.textContent = '登入失敗，請檢查電郵地址、密碼及 Firebase Authentication 設定。';
-  } finally { loginButton.disabled = false; }
+document.getElementById('loginForm')
+  .addEventListener('submit', async e => {
+
+    e.preventDefault();
+
+    loginStatus.textContent = '正在登入…';
+    loginButton.disabled = true;
+
+    // Read credentials when the student clicks Login
+    const studentId = document
+      .getElementById("username")
+      .value.trim()
+      .toLowerCase();
+
+    const email = `${studentId}@student.yourdomain.com`;
+
+    const password = document
+      .getElementById("password")
+      .value;
+
+    try {
+
+      await setPersistence(
+        auth,
+        browserSessionPersistence
+      );
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      loginStatus.textContent = '';
+
+    } catch (err) {
+
+      console.error("Firebase login error:", err.code);
+
+      loginStatus.textContent =
+        '登入失敗，請檢查學生編號或密碼。';
+
+    } finally {
+
+      loginButton.disabled = false;
+
+    }
+
 });
 
 document.getElementById('logout').addEventListener('click', async () => {
