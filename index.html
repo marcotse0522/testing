@@ -35,7 +35,10 @@ async function loadTeacherDashboard(){
   $('answerKey').replaceChildren(table(['題目','標準答案'],questionIds.map(id=>[id,key[id]])));
   const body=$('studentResults');
   if(!submissions.length){const row=body.insertRow();cell(row,'尚未有學生提交紀錄').colSpan=4}
-  submissions.forEach((item,i)=>{const row=body.insertRow();const studentId=profiles.get(item.uid)?.studentId||item.uid;const result=calculateScore(item.answers,key);cell(row,studentId);cell(row,dateText(item.submittedAt));cell(row,`${result.score}/${result.total}`);const action=row.insertCell();const btn=document.createElement('button');btn.className='btn secondary';btn.type='button';btn.textContent='查看答案';btn.addEventListener('click',()=>showDetails(i));action.appendChild(btn)});
+  submissions.forEach((item,i)=>{const row=body.insertRow();const studentId =
+  item.studentId ||
+  profiles.get(item.uid)?.studentId ||
+  item.uid;const result=calculateScore(item.answers,key);cell(row,studentId);cell(row,dateText(item.submittedAt));cell(row,`${result.score}/${result.total}`);const action=row.insertCell();const btn=document.createElement('button');btn.className='btn secondary';btn.type='button';btn.textContent='查看答案';btn.addEventListener('click',()=>showDetails(i));action.appendChild(btn)});
   status.textContent=`已載入 ${submissions.length} 份提交紀錄。`;
  }catch(err){console.error('Teacher dashboard:',err);status.textContent=`載入失敗：${err.code||err.message||'unknown'}。請檢查標準答案文件及 Firestore Rules。`}
 }
@@ -44,6 +47,14 @@ onAuthStateChanged(auth,async user=>{const generation=++loadGeneration;activeRol
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;$('loginStatus').textContent='正在登入…';const id=$('username').value.trim().toLowerCase();if(!/^[a-z0-9_-]{1,30}$/.test(id)){$('loginStatus').textContent='編號只能使用英文字母、數字、_ 或 -';button.disabled=false;return}try{await setPersistence(auth,browserSessionPersistence);await signInWithEmailAndPassword(auth,`${id}@student.yourdomain.com`,$('password').value);$('password').value='';$('loginStatus').textContent=''}catch(err){console.error('Login:',err);$('loginStatus').textContent=`登入失敗：${err.code||'unknown'}`}finally{button.disabled=false}});
 async function logout(){try{await signOut(auth);activeRole=null;answerKey=null;submissions=[];$('submitStatus').textContent=''}catch(err){console.error(err);alert('登出失敗')}}
 $('logout').addEventListener('click',logout);$('teacherLogout').addEventListener('click',logout);$('refreshTeacher').addEventListener('click',()=>{if(activeRole==='teacher')loadTeacherDashboard()});
-$('submitAnswers').addEventListener('click',async e=>{const user=auth.currentUser;if(!user||activeRole!=='student'){$('submitStatus').textContent='只有已登入學生可以提交答案。';return}const button=e.currentTarget;button.disabled=true;$('submitStatus').textContent='正在提交…';const answers={};sheet.querySelectorAll('input.answer').forEach((input,i)=>answers[`text_${i+1}`]=input.value.trim());for(const name of ['q31','q32','q33'])answers[name]=sheet.querySelector(`input[name="${name}"]:checked`)?.value??'';try{await addDoc(collection(db,'users',user.uid,'submissions'),{worksheetId:'chinese_001',answers,submittedAt:serverTimestamp()});$('submitStatus').textContent='答案已成功儲存！'}catch(err){console.error('Submit:',err);$('submitStatus').textContent=`答案儲存失敗：${err.code||'unknown'}`}finally{button.disabled=false}});
+$('submitAnswers').addEventListener('click',async e=>{const user=auth.currentUser;if(!user||activeRole!=='student'){$('submitStatus').textContent='只有已登入學生可以提交答案。';return}const button=e.currentTarget;button.disabled=true;$('submitStatus').textContent='正在提交…';const answers={};sheet.querySelectorAll('input.answer').forEach((input,i)=>answers[`text_${i+1}`]=input.value.trim());for(const name of ['q31','q32','q33'])answers[name]=sheet.querySelector(`input[name="${name}"]:checked`)?.value??'';try{await addDoc(
+  collection(db, 'users', user.uid, 'submissions'),
+  {
+    worksheetId: 'chinese_001',
+    studentId: user.email.split('@')[0],
+    answers,
+    submittedAt: serverTimestamp()
+  }
+);$('submitStatus').textContent='答案已成功儲存！'}catch(err){console.error('Submit:',err);$('submitStatus').textContent=`答案儲存失敗：${err.code||'unknown'}`}finally{button.disabled=false}});
 $('print').addEventListener('click',()=>window.print());$('clear').addEventListener('click',()=>{if(!confirm('確定清除所有答案？'))return;sheet.querySelectorAll('.answer').forEach(x=>x.value='');sheet.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);$('submitStatus').textContent=''})
 </script></body></html>
